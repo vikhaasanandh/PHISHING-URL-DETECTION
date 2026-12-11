@@ -1,0 +1,9 @@
+[project]
+name = "phishing-url-detection"
+version = "0.1.0"
+description = "Phishing URL detection using DSA string features, WHOIS domain age analysis, and ML classifiers"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

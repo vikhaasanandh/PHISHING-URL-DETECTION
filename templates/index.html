@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phishing URL Detection — ML &amp; Lexical Analyzer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: #263248;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --safe: #10b981;
+      --safe-bg: rgba(16, 185, 129, 0.12);
+      --phish: #ef4444;
+      --phish-bg: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #16223a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: #3b4c6b; }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main { padding: 24px 0 48px; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+    }
+
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    .scan-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .url-input {
+      flex: 1 1 420px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .url-input:focus { border-color: var(--accent); }
+
+    .btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls-row select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .preset-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .verdict-box {
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .verdict-safe { background: var(--safe-bg); border-color: rgba(16, 185, 129, 0.45); }
+    .verdict-phish { background: var(--phish-bg); border-color: rgba(239, 68, 68, 0.5); }
+
+    .verdict-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-safe { background: var(--safe); color: #052e16; }
+    .badge-phish { background: var(--phish); color: #fff; }
+
+    .meter-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 6px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-tile .label { font-size: 0.78rem; color: var(--muted); }
+    .stat-tile .value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .kv-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kv-item .k { font-size: 0.74rem; color: var(--muted); }
+    .kv-item .v { font-family: var(--mono); font-size: 0.98rem; font-weight: 600; margin-top: 3px; }
+
+    ul.reasons {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+    }
+
+    textarea.batch-input {
+      width: 100%;
+      min-height: 110px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 12px;
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-2);
+    }
+
+    td.mono { font-family: var(--mono); word-break: break-all; }
+
+    .fig-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand-icon">&#x1F6E1;</div>
+        <div>
+          <h1>Phishing URL Detection System</h1>
+          <p>DSA String Feature Extractor &bull; WHOIS Domain Age &bull; ML Classifier (UCI PhiUSIIL)</p>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="scanner">URL Scanner</button>
+        <button class="tab-btn" data-tab="analysis">Feature Analysis</button>
+        <button class="tab-btn" data-tab="accuracy">Accuracy Report</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: URL SCANNER -->
+    <section id="tab-scanner" class="tab-panel active">
+      <div class="card">
+        <h2>Scan a URL</h2>
+        <p class="muted">Extracts 44 lexical string features, runs the trained ML classifier, and optionally checks live WHOIS domain age.</p>
+
+        <form id="scan-form" class="scan-form">
+          <input
+            id="url-input"
+            class="url-input"
+            type="text"
+            placeholder="https://example.com/path"
+            value=""
+            required
+          />
+          <button id="scan-btn" class="btn" type="submit">Analyze URL</button>
+        </form>
+
+        <div class="controls-row">
+          <label>
+            Model Mode:
+            <select id="mode-select">
+              <option value="robust" selected>Robust Generalizable (17 features)</option>
+              <option value="benchmark">Benchmark UCI (44 features)</option>
+            </select>
+          </label>
+          <label>
+            <input id="whois-checkbox" type="checkbox" checked />
+            Include Live WHOIS Domain Age Lookup
+          </label>
+        </div>
+
+        <div class="presets">
+          <span class="muted" style="font-size: 0.78rem;">Try examples:</span>
+          <button type="button" class="preset-chip" data-url="https://www.example.com">Safe: Root Domain</button>
+          <button type="button" class="preset-chip" data-url="https://portal.example.org/app/session?lang=en">Safe: Subdomain + Path</button>
+          <button type="button" class="preset-chip" data-url="http://192.168.1.10/account/login.php">Phishing: Raw IP Host</button>
+          <button type="button" class="preset-chip" data-url="https://verify-account.secure-login-update.xyz/auth?cmd=login">Phishing: Spoofed Subdomain</button>
+          <button type="button" class="preset-chip" data-url="http://account-verify.support-check.tk/signin">Phishing: Suspicious TLD</button>
+          <button type="button" class="preset-chip" data-url="http://login-check.site//verify%20account@example.tk">Phishing: Obfuscated Redirect</button>
+        </div>
+
+        <div id="scan-error" class="error-msg" style="display:none;"></div>
+        <div id="scan-result"></div>
+      </div>
+
+      <div class="card">
+        <h2>Batch URL Scanner</h2>
+        <p class="muted">Paste multiple URLs (one per line, up to 50) to classify them together.</p>
+        <textarea id="batch-input" class="batch-input" placeholder="https://www.example.com&#10;http://192.168.1.10/account/login.php&#10;https://verify-account.secure-login-update.xyz/auth?cmd=login"></textarea>
+        <div style="margin-top: 10px;">
+          <button id="batch-btn" class="btn btn-secondary" type="button">Scan Batch</button>
+        </div>
+        <div id="batch-results" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FEATURE ANALYSIS -->
+    <section id="tab-analysis" class="tab-panel">
+      <div class="grid-4" id="dataset-kpis"></div>
+
+      <div class="card">
+        <h2>Phishing vs Safe URL Feature Comparison</h2>
+        <p class="muted">Empirical comparison across all 235,795 URLs in the UCI PhiUSIIL dataset (length, special characters, IP in URL, entropy, suspicious tokens).</p>
+        <div class="table-wrap" id="feature-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>WHOIS Domain Age Study (50 Sampled Domains)</h2>
+        <p class="muted">Stratified WHOIS comparison: Safe domains are long-established, while phishing domains skew younger or fail resolution.</p>
+        <div class="table-wrap" id="age-table-wrap"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Lexical Feature Distributions</h2>
+          <img class="fig-img" src="/figures/feature_comparison.png" alt="Feature comparison charts" />
+        </div>
+        <div class="card">
+          <h2>Domain Age Comparison</h2>
+          <img class="fig-img" src="/figures/domain_age_comparison.png" alt="Domain age boxplot" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACCURACY REPORT -->
+    <section id="tab-accuracy" class="tab-panel">
+      <div class="card">
+        <h2>Benchmark Classifiers (All 44 DSA String Features)</h2>
+        <p class="muted">Evaluated on 47,159 held-out test URLs (80/20 stratified split) with 5-fold cross-validation.</p>
+        <div class="table-wrap" id="benchmark-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Domain-Generalizable Classifiers (17 Features, Bias-Mitigated)</h2>
+        <p class="muted">Excludes PhiUSIIL HTTPS / root-homepage / <code>www.</code> collection artifacts so legitimate deep URLs and subdomains classify safely.</p>
+        <div class="table-wrap" id="robust-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Real-World URL Generalization Check</h2>
+        <div class="table-wrap" id="probe-table-wrap"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Confusion Matrix &amp; ROC Curves</h2>
+          <img class="fig-img" src="/figures/model_evaluation.png" alt="Confusion matrix and ROC curves" />
+        </div>
+        <div class="card">
+          <h2>Top 15 Feature Importances</h2>
+          <img class="fig-img" src="/figures/feature_importance.png" alt="Top 15 feature importances" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTable(rows, monoFirstCol = false) {
+      if (!rows || !rows.length) return "<p class='muted'>No data available.</p>";
+      const cols = Object.keys(rows[0]);
+      let html = "<table><thead><tr>" + cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("") + "</tr></thead><tbody>";
+      for (const row of rows) {
+        html += "<tr>" + cols.map((c, idx) =>
+          `<td class="${monoFirstCol && idx === 0 ? "mono" : ""}">${escapeHtml(row[c])}</td>`
+        ).join("") + "</tr>";
+      }
+      html += "</tbody></table>";
+      return html;
+    }
+
+    async function loadSummary() {
+      try {
+        const res = await fetch("/api/summary");
+        const data = await res.json();
+        const ds = data.dataset;
+        document.getElementById("dataset-kpis").innerHTML = `
+          <div class="stat-tile"><div class="label">Total Dataset URLs</div><div class="value">${ds.total_urls.toLocaleString()}</div></div>
+          <div class="stat-tile"><div class="label">Phishing URLs</div><div class="value" style="color:var(--phish);">${ds.phishing_urls.toLocaleString()}</div></div>
+          <div class="stat-tile"><div class="label">Safe URLs</div><div class="value" style="color:var(--safe);">${ds.safe_urls.toLocaleString()}</div></div>
+          <div class="stat-tile"><div class="label">DSA String Features</div><div class="value">${ds.num_features}</div></div>
+        `;
+        document.getElementById("feature-table-wrap").innerHTML = renderTable(data.feature_comparison, true);
+        document.getElementById("age-table-wrap").innerHTML = renderTable(data.domain_age_summary);
+        document.getElementById("benchmark-table-wrap").innerHTML = renderTable(data.benchmark_models);
+        document.getElementById("robust-table-wrap").innerHTML = renderTable(data.robust_models);
+        document.getElementById("probe-table-wrap").innerHTML = renderTable(data.real_world_probe, true);
+      } catch (err) {
+        console.error("Failed to load summary:", err);
+      }
+    }
+
+    function renderPrediction(d) {
+      const isPhish = d.verdict === "PHISHING";
+      const pct = (d.phishing_probability * 100).toFixed(2);
+      const safePct = (d.safe_probability * 100).toFixed(2);
+      const meterColor = isPhish ? "var(--phish)" : "var(--safe)";
+
+      const da = d.domain_age;
+      let domainHtml = "<p class='muted'>WHOIS check skipped.</p>";
+      if (da) {
+        if (da.status === "ok") {
+          domainHtml = `
+            <div class="kv-list">
+              <div class="kv-item"><div class="k">Registered Domain</div><div class="v">${escapeHtml(da.domain)}</div></div>
+              <div class="kv-item"><div class="k">Domain Age</div><div class="v">${da.domain_age_days.toLocaleString()} days</div></div>
+              <div class="kv-item"><div class="k">Created On</div><div class="v">${escapeHtml(da.creation_date)}</div></div>
+              <div class="kv-item"><div class="k">Registrar</div><div class="v">${escapeHtml(da.registrar || "N/A")}</div></div>
+            </div>`;
+        } else {
+          domainHtml = `<p class="muted">WHOIS unavailable (<code>${escapeHtml(da.status)}</code> for host <code>${escapeHtml(da.domain)}</code>).</p>`;
+        }
+      }
+
+      const reasonsHtml = d.risk_reasons && d.risk_reasons.length
+        ? `<ul class="reasons">${d.risk_reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`
+        : `<p class="muted" style="margin-top:8px;">No lexical risk flags triggered.</p>`;
+
+      const f = d.all_features || d.key_features;
+      return `
+        <div class="verdict-box ${isPhish ? "verdict-phish" : "verdict-safe"}">
+          <div class="verdict-header">
+            <div>
+              <span class="badge ${isPhish ? "badge-phish" : "badge-safe"}">${escapeHtml(d.verdict)}</span>
+              <span class="muted" style="margin-left:10px;">${escapeHtml(d.model_name)} (${escapeHtml(d.model_mode)} mode)</span>
+            </div>
+            <div style="font-family:var(--mono); font-weight:700;">
+              Phishing: ${pct}% &bull; Safe: ${safePct}%
+            </div>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" style="width:${pct}%; background:${meterColor};"></div>
+          </div>
+          <div style="font-family:var(--mono); font-size:0.85rem; word-break:break-all; margin-top:8px;">
+            ${escapeHtml(d.url)}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <h2>Risk Signals</h2>
+            ${reasonsHtml}
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h2>WHOIS Domain Age</h2>
+            ${domainHtml}
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px; margin-bottom:0;">
+          <h2>Extracted DSA String Features</h2>
+          <div class="kv-list">
+            <div class="kv-item"><div class="k">URL Length</div><div class="v">${f.url_length}</div></div>
+            <div class="kv-item"><div class="k">Domain Length</div><div class="v">${f.effective_domain_length}</div></div>
+            <div class="kv-item"><div class="k">Special Chars</div><div class="v">${f.num_special_chars} (${(f.special_char_ratio * 100).toFixed(1)}%)</div></div>
+            <div class="kv-item"><div class="k">Digits</div><div class="v">${f.num_digits} (${(f.digit_ratio * 100).toFixed(1)}%)</div></div>
+            <div class="kv-item"><div class="k">IP in URL</div><div class="v">${f.has_ip_address ? "YES" : "No"}</div></div>
+            <div class="kv-item"><div class="k">HTTPS</div><div class="v">${f.is_https ? "Yes" : "No"}</div></div>
+            <div class="kv-item"><div class="k">Non-www Subdomains</div><div class="v">${f.non_www_subdomains}</div></div>
+            <div class="kv-item"><div class="k">Suspicious TLD</div><div class="v">${f.is_suspicious_tld ? "YES" : "No"}</div></div>
+            <div class="kv-item"><div class="k">URL Entropy</div><div class="v">${Number(f.url_entropy).toFixed(3)}</div></div>
+            <div class="kv-item"><div class="k">Domain Entropy</div><div class="v">${Number(f.effective_domain_entropy).toFixed(3)}</div></div>
+            <div class="kv-item"><div class="k">Phishing Keywords</div><div class="v">${f.suspicious_keyword_count}</div></div>
+            <div class="kv-item"><div class="k">Brand Spoof Token</div><div class="v">${f.brand_in_subdomain ? "YES" : "No"}</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function scanUrl(url) {
+      const errBox = document.getElementById("scan-error");
+      const resBox = document.getElementById("scan-result");
+      const btn = document.getElementById("scan-btn");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            mode: document.getElementById("mode-select").value,
+            check_whois: document.getElementById("whois-checkbox").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || "Prediction failed.";
+          errBox.style.display = "block";
+          return;
+        }
+        resBox.innerHTML = renderPrediction(data);
+      } catch (err) {
+        errBox.textContent = "Request failed: " + err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze URL";
+      }
+    }
+
+    document.getElementById("scan-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      scanUrl(document.getElementById("url-input").value.trim());
+    });
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const url = chip.dataset.url;
+        document.getElementById("url-input").value = url;
+        scanUrl(url);
+      });
+    });
+
+    document.getElementById("batch-btn").addEventListener("click", async () => {
+      const raw = document.getElementById("batch-input").value;
+      const urls = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      const out = document.getElementById("batch-results");
+      if (!urls.length) {
+        out.innerHTML = "<p class='muted'>Enter at least one URL above.</p>";
+        return;
+      }
+      out.innerHTML = "<p class='muted'>Scanning batch...</p>";
+      const res = await fetch("/api/predict-batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          urls,
+          mode: document.getElementById("mode-select").value,
+          check_whois: false,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        out.innerHTML = `<div class='error-msg'>${escapeHtml(data.error)}</div>`;
+        return;
+      }
+      const rows = data.results.map((r) => ({
+        URL: r.url,
+        Verdict: r.verdict,
+        "Phishing Prob": (r.phishing_probability * 100).toFixed(2) + "%",
+        Length: r.key_features.url_length,
+        "IP in URL": r.key_features.has_ip_address ? "Yes" : "No",
+        "Key Risk Notes": r.risk_reasons.slice(0, 2).join("; ") || "None",
+      }));
+      out.innerHTML = renderTable(rows, true);
+    });
+
+    loadSummary();
+  </script>
+</body>
+</html>

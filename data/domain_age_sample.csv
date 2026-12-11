@@ -1,0 +1,51 @@
+url,domain,is_phishing,class_label,creation_date,domain_age_days,is_newly_registered,registrar,whois_status
+http://www.marshost.info,marshost.info,1,Phishing,,,,,error
+https://bitli.pro/1kqsi_fdbbf655,bitli.pro,1,Phishing,,,,,error
+http://www.eu.cr,eu.cr,1,Phishing,2008-07-04,6732.0,False,NIC-REG1,ok
+https://www.amaeozn-co-jp.amazecn.zqmvzj.top/ap/signin,zqmvzj.top,1,Phishing,,,,,not_found
+http://www.eventhosting.com,eventhosting.com,1,Phishing,2007-10-02,7008.0,False,Moniker Online Services LLC,ok
+https://au-tracking-id3.com/,au-tracking-id3.com,1,Phishing,,,,,error
+http://www.roadfolk.com,roadfolk.com,1,Phishing,2019-03-09,2832.0,False,"GoDaddy.com, LLC",ok
+http://www.lacarerx.com,lacarerx.com,1,Phishing,2022-06-22,1631.0,False,"GoDaddy.com, LLC",ok
+http://www.shabon.co,shabon.co,1,Phishing,2018-10-09,2983.0,False,"GoDaddy.com, LLC",ok
+http://www.bloodsweatnskills.com,bloodsweatnskills.com,1,Phishing,2022-12-19,1451.0,False,"GoDaddy.com, LLC",ok
+http://www.onlyonesolutions.com,onlyonesolutions.com,1,Phishing,,,,,error
+http://www.ping.topsite.life,topsite.life,1,Phishing,,,,,not_found
+http://www.snakby.com,snakby.com,1,Phishing,,,,,error
+http://www.towncenterhotel.com,towncenterhotel.com,1,Phishing,2024-11-14,755.0,False,"GoDaddy.com, LLC",ok
+http://www.glembu.com,glembu.com,1,Phishing,,,,,error
+http://fibercom-laboratory.com/,fibercom-laboratory.com,1,Phishing,2000-02-13,9796.0,False,"Register.com - Network Solutions, LLC",ok
+http://www.jiazheng369.com,jiazheng369.com,1,Phishing,,,,,error
+http://www.axisclaim.co.in,axisclaim.co.in,1,Phishing,,,,,error
+http://www.yiwuya.com,yiwuya.com,1,Phishing,2016-11-07,3684.0,False,Alibaba Cloud Computing Ltd. d/b/a HiChina (www.net.cn),ok
+https://fatura-servidor-23.com/,fatura-servidor-23.com,1,Phishing,,,,,error
+https://www.nhk-ro.jp.messagehtmlid0001070.ujfxkmr.cn/,ujfxkmr.cn,1,Phishing,,,,,error
+http://www.misfx79gqr3b10vpkj9e7a19h.net,misfx79gqr3b10vpkj9e7a19h.net,1,Phishing,2018-12-06,2926.0,False,Verisign Security and Stability,ok
+http://sgctech.co.kr/asamall/makeup/index.html,sgctech.co.kr,1,Phishing,2000-02-11,9799.0,False,"Inames Co., Ltd.(http://www.inames.co.kr)",ok
+https://www.hellobijouxjewelry.com,hellobijouxjewelry.com,0,Safe,,,,,error
+https://www.parrygamepreserve.com,parrygamepreserve.com,0,Safe,2001-04-26,9358.0,False,"GoDaddy.com, LLC",ok
+https://www.leros.org,leros.org,0,Safe,1998-11-16,10250.0,False,"DreamHost, LLC",ok
+https://www.robocore.net,robocore.net,0,Safe,2007-06-28,7105.0,False,"Amazon Registrar, Inc.",ok
+https://www.sunbeltus.com,sunbeltus.com,0,Safe,2011-11-21,5497.0,False,"GoDaddy.com, LLC",ok
+https://www.djshop.de,djshop.de,0,Safe,,,,,not_found
+https://www.heysigmund.com,heysigmund.com,0,Safe,2014-08-25,4490.0,False,Key-Systems GmbH,ok
+https://www.toinnov.com,toinnov.com,0,Safe,2014-08-07,4507.0,False,"Regional Network Information Center, JSC dba RU-CENTER",ok
+https://www.mybook.co.jp,mybook.co.jp,0,Safe,2000-03-28,9753.0,False,,ok
+https://www.japaneseaesthetics.com,japaneseaesthetics.com,0,Safe,2006-11-12,7332.0,False,"TUCOWS.COM, CO.",ok
+https://www.claycountyin.gov,claycountyin.gov,0,Safe,2003-08-22,8510.0,False,get.gov,ok
+https://www.okagcredit.com,okagcredit.com,0,Safe,2015-06-05,4205.0,False,"Domain.com - Network Solutions, LLC",ok
+http://www.payegiri-lr.cf,payegiri-lr.cf,1,Phishing,,,,,not_found
+https://www.worldstandards.eu,worldstandards.eu,0,Safe,,,,RegistrarHub,not_found
+https://www.grichhc.org,grichhc.org,0,Safe,2015-09-28,4090.0,False,"GoDaddy.com, LLC",ok
+https://www.verdun-douaumont.com,verdun-douaumont.com,0,Safe,2000-03-30,9750.0,False,Gandi SAS,ok
+https://www.cometonigeria.com,cometonigeria.com,0,Safe,2007-09-05,7035.0,False,Bluehost Inc.,ok
+https://www.mondriaanfonds.nl,mondriaanfonds.nl,0,Safe,2011-05-09,5694.0,False,team.blue nl B.V.,ok
+http://www.mandom.co.id,mandom.co.id,1,Phishing,,,,,timeout
+https://www.uacm.edu.mx,uacm.edu.mx,0,Safe,2005-10-21,7720.0,False,"AKKY ONLINE SOLUTIONS, S.A. DE C.V.",ok
+https://www.saint-frusquin.ch,saint-frusquin.ch,0,Safe,,,,,not_found
+https://www.redalyc.org,redalyc.org,0,Safe,2003-10-08,8463.0,False,"NameSilo, LLC",ok
+https://www.curotec.com,curotec.com,0,Safe,2010-09-20,5924.0,False,"GoDaddy.com, LLC",ok
+https://www.zenspiritfoods.com,zenspiritfoods.com,0,Safe,2016-09-28,3724.0,False,"GoDaddy.com, LLC",ok
+https://www.motorizedbicyclehq.com,motorizedbicyclehq.com,0,Safe,2014-09-14,4469.0,False,NAMECHEAP INC,ok
+https://www.swings.com.au,swings.com.au,0,Safe,,,,,timeout
+https://www.advance.com,advance.com,0,Safe,,,,,timeout
