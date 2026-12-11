@@ -42,6 +42,7 @@ def _parse_markdown_tables(md_text: str) -> list[list[dict[str, str]]]:
 
 def create_app() -> Flask:
     app = Flask(__name__, template_folder=str(TEMPLATES_DIR))
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
 
     bundles = {
         "robust": load_bundle("robust"),
