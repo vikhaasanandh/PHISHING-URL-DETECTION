@@ -7,11 +7,10 @@ __pycache__/
 .pytest_cache/
 .mplconfig/
 
-# Large regenerable dataset & model binaries (recreated via fetch_dataset / analyze_urls / train_classifier)
+# Large regenerable dataset CSVs & local cache (recreated via fetch_dataset / analyze_urls)
 data/phiusiil_phishing_url.csv
 data/extracted_features.csv
 data/whois_cache.json
-models/*.joblib
 
 # OS / IDE files
 .DS_Store
