@@ -112,6 +112,7 @@ def test_web_app_endpoints():
     home = client.get("/")
     assert home.status_code == 200
     assert b"Phishing URL Detection System" in home.data
+    assert b"Vicky" in home.data
 
     summary = client.get("/api/summary")
     assert summary.status_code == 200
